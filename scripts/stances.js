@@ -3,10 +3,15 @@
  * Builds on the system's modality (`actor.setMode`), which enables the chosen talent's effects and
  * disables the other stances' effects.
  *
- * Two ways a stance gets used, depending on the data:
- * - an action the stance talent grants (e.g. `stone-stance`): the system's `useItem` hook, then we find the talent;
- * - the talent itself, listed as usable on the sheet (the Stormlight Handbook talents, seen live 2026-11-25): the
- *   system's `item.use()` returns null for anything that isn't an action, so `use` is wrapped for mode talents.
+ * How a stance gets used, depending on the data and on where the player clicks:
+ * - an action that carries the modality itself (the system's own Heroic Paths data): the system switches the mode;
+ *   we add the marker, and the effects the system misses (`strayEffectUpdates`);
+ * - an action the stance talent grants without a modality (e.g. `stone-stance`): the system's `useItem` hook, then
+ *   we find the talent;
+ * - the talent itself, from the sheet: the system's `actor.useItem()` only posts its card and never calls
+ *   `item.use()` (read in 3.1.2 and 3.2.2), so `useItem` is wrapped (scripts/talents.js);
+ * - the talent itself, from a macro or another module: `item.use()` returns null for anything that isn't an action,
+ *   so `use` is wrapped too.
  *
  * Ending a stance never unsets the flag: in cosmere-rpg 3.1.2 the system's `preUpdateActor` handler reads
  * `{mode: {'-=stance': null}}` as a modality named "-=stance" and the update throws (seen live 2026-11-25).
@@ -14,8 +19,9 @@
  */
 import { postLine } from './chat.js';
 import { FLAGS, MODES, MODULE_ID, STANCE_STATUS, SYSTEM_ID } from './constants.js';
-import { findModalityTalent, isEndStance, talentMode } from './logic/stances.js';
+import { findModalityTalent, isEndStance, modeItem, strayEffectUpdates, talentMode } from './logic/stances.js';
 import { stanceMode } from './settings.js';
+import { onTalentUsed } from './talents.js';
 import { actorName, createOwnEffects, esc, safe, serial, t } from './util.js';
 
 const WRAPPED = Symbol('ep-cosmere-automations.talentUse');
@@ -24,50 +30,69 @@ export function registerStanceHooks() {
     Hooks.on(`${SYSTEM_ID}.useItem`, safe('useItem (stances)', onUseItem));
     Hooks.on('updateActor', safe('updateActor (stances)', onUpdateActor));
     Hooks.once('setup', safe('setup (stances)', () => wrapTalentUse()));
+    onTalentUsed('stances', (actor, talent) => (talentMode(talent) ? enterMode(actor, talent) : false));
 }
 
-/** The actor's talent for a modality's current mode, if any. */
-function modeTalent(actor, modality, modeId) {
-    if (!modeId) return null;
-    return (
-        actor.items.find((i) => i.type === 'talent' && i.system?.modality === modality && i.system?.id === modeId) ?? null
-    );
-}
+/** The actor's own items, as an array (nested items are reached through them). */
+const itemsOf = (actor) => [...(actor.items?.contents ?? actor.items ?? [])];
 
 async function onUseItem(item) {
     const actor = item?.actor;
     if (!actor) return;
-    const talent = findModalityTalent(item, actor.items.contents ?? [...actor.items]);
+    const { modality, id } = item.system ?? {};
+    if (modality && id) {
+        // The system switches this mode itself, whatever our setting says, and `updateActor` does the rest. Not when
+        // the actor was in it already (entered while the setting was remind-only): then nothing changes, so sync here.
+        if (modality !== 'stance' || !actor.isOwner) return;
+        if (actor.getFlag(SYSTEM_ID, 'mode.stance') === id) await syncStanceMarker(actor);
+        if (isEndStance(id) || stanceMode() !== MODES.REMIND) return;
+        await postLine(actor, stanceLine(actor, modeItem(itemsOf(actor), modality, id) ?? item));
+        return;
+    }
+    const talent = findModalityTalent(item, itemsOf(actor));
     if (talent) await enterMode(actor, talent);
 }
+
+const stanceLine = (actor, talent) =>
+    t(
+        'chat.stanceRemind',
+        { actor: `<b>${esc(actorName(actor))}</b>`, stance: `<b>${esc(talent.name)}</b>` },
+        '{actor} takes {stance}.',
+    );
+
+/** Reminders posted a moment ago: one click can reach us twice when another module also calls `item.use()`. */
+const reminded = new Map();
+const REMINDED_MS = 1000;
 
 /**
  * Switch an actor into a modality talent's mode, following the stance setting.
  * @param {Actor} actor
- * @param {Item} talent a talent with `system.modality` and `system.id`
+ * @param {Item} talent a talent with a mode (see `talentMode`)
  * @returns {Promise<boolean>} whether the module handled it (false when stances are off or the user can't)
  */
 export async function enterMode(actor, talent) {
     const mode = stanceMode();
     if (mode === MODES.OFF || !actor?.isOwner) return false;
-    const modality = talent.system.modality;
+    const own = talentMode(talent);
+    if (!own) return false;
+    const { modality, id } = own;
 
     if (mode === MODES.REMIND) {
         if (modality !== 'stance') return false;
-        await postLine(
-            actor,
-            t(
-                'chat.stanceRemind',
-                { actor: `<b>${esc(actorName(actor))}</b>`, stance: `<b>${esc(talent.name)}</b>` },
-                '{actor} takes {stance}.',
-            ),
-            { reminder: t('chat.stanceRemindHint', null, "Its effects are not switched on automatically (stances are in remind-only mode).") },
-        );
+        const key = `${actor.uuid}:${id}`;
+        if (Date.now() - (reminded.get(key) ?? 0) < REMINDED_MS) return true;
+        reminded.set(key, Date.now());
+        await postLine(actor, stanceLine(actor, talent), {
+            reminder: t('chat.stanceRemindHint', null, 'Its effects are not switched on automatically (stances are in remind-only mode).'),
+        });
         return true;
     }
 
-    if (actor.getFlag(SYSTEM_ID, `mode.${modality}`) === talent.system.id) return true; // already in it
-    await actor.setMode(modality, talent.system.id);
+    if (actor.getFlag(SYSTEM_ID, `mode.${modality}`) === id) {
+        if (modality === 'stance') await syncStanceMarker(actor); // already in it, maybe from before the setting was full
+        return true;
+    }
+    await actor.setMode(modality, id);
     return true;
 }
 
@@ -79,7 +104,7 @@ export async function enterMode(actor, talent) {
 export function wrapTalentUse(cls = globalThis.CONFIG?.Item?.documentClass) {
     const original = cls?.prototype?.use;
     if (typeof original !== 'function') {
-        console.warn(`${MODULE_ID} | Item.use not found; using a stance talent from the sheet will not enter the stance`);
+        console.warn(`${MODULE_ID} | Item.use not found; using a stance talent from a macro will not enter the stance`);
         return false;
     }
     if (original[WRAPPED]) return true;
@@ -122,7 +147,10 @@ export function syncStanceMarker(actor) {
 
 async function syncNow(actor) {
     const modeId = actor.getFlag(SYSTEM_ID, 'mode.stance');
-    const talent = isEndStance(modeId) ? null : modeTalent(actor, 'stance', modeId);
+    const items = itemsOf(actor);
+    for (const { effect, disabled } of strayEffectUpdates(items, 'stance', modeId)) await effect.update({ disabled });
+
+    const talent = isEndStance(modeId) ? null : modeItem(items, 'stance', modeId);
     const marker = stanceMarker(actor);
 
     if (!talent) {
@@ -131,14 +159,14 @@ async function syncNow(actor) {
         await postLine(actor, t('chat.stanceEnded', { actor: `<b>${esc(actorName(actor))}</b>` }, '{actor} is no longer in a stance.'));
         return;
     }
-    if (marker?.getFlag(MODULE_ID, FLAGS.STANCE_MARKER) === talent.system.id) return;
+    if (marker?.getFlag(MODULE_ID, FLAGS.STANCE_MARKER) === modeId) return;
 
     const data = {
         name: t('effect.stance', { stance: talent.name }, 'Stance: {stance}'),
         img: talent.img,
         statuses: [STANCE_STATUS],
         description: talent.system?.description?.short ?? '',
-        flags: { [MODULE_ID]: { [FLAGS.STANCE_MARKER]: talent.system.id } },
+        flags: { [MODULE_ID]: { [FLAGS.STANCE_MARKER]: modeId } },
     };
     if (marker) await marker.update(data);
     else await createOwnEffects(actor, [data]);

@@ -28,7 +28,7 @@ Watch the console for lines starting `ep-cosmere-automations |` and any errors d
 
 Configure Settings → EP Cosmere Automations: set to **Full** the conditions Prone, Slowed, Unconscious, Exhausted,
 Enhanced, Afflicted, Restrained, Stunned, Surprised, Empowered; and Durations, Stances, Advantage and disadvantage,
-Effects from Dodge/Brace/Gain Advantage, Recharge per-scene uses. Chat lines: Everyone.
+Effects from Dodge/Brace/Gain Advantage, Decisive Command, Recharge per-scene uses. Chat lines: Everyone.
 (If Cosmere Automated Actions' "Let conditions modify rolls" is on, note it: Exhausted would apply twice.)
 
 ## 3. Setup
@@ -109,6 +109,17 @@ For each: what to do → what should happen. Record pass / fail / note.
     slowdown. Console: time `actor.prepareData()` over 200 runs with the module's master switch on and off.
 31. Predicates: the three examples under "Predicates on roll rules" in DESIGN.md, and one `when` with a typo (a
     console warning, no effect).
+
+**Stances and Decisive Command after 0.4.1** (Stances, Decisive Command, Durations, Advantage and disadvantage: Full)
+32. On the **Talents** tab, click Flamestance's image → its card, the marker on the token, Intimidation with advantage.
+    The same from the **Actions** tab. Ideally once with every other module off.
+33. Vinestance → marker, Physical and Cognitive defense +1; into Flamestance → defenses back. Ironstance → Insight
+    tests with advantage.
+34. `zz Shallan` with Decisive Command, no target → a warning, no focus spent. Target `zz Kal`, use it → 1 focus spent,
+    "Command die d4" on Kal. Kal's next skill test: `+ 1d4` in the formula, total includes it, the card names the die,
+    the effect is gone. Again with an attack, and with the roll dialog cancelled (the die stays).
+35. An unused die ends at the end of Kal's next turn, not at the end of Shallan's.
+36. With two player logins: Shallan's player gives the die to Kal, owned by the other player (through the GM).
 
 ## 5. Clean up
 

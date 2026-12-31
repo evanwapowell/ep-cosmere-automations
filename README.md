@@ -7,8 +7,8 @@ linked conditions with them and end by themselves.
 **Status:** conditions, durations and the advantage/disadvantage layer have had live passes in a real world
 (Foundry 13.351, cosmere-rpg 3.1.2) on v0.3.1 to v0.3.6, and rules on effects (0.4.0) on 2026-11-27, with the one
 fault found fixed in 0.4.1. Not yet checked live: anything that needs a player login (a player's attack using up an
-NPC's Dodge through the GM relay, the Rules entry hidden from players) and two GMs at once. Everything starts in
-remind-only mode; switch features to full one at a time. See "Live pass results" in [DESIGN.md](DESIGN.md).
+NPC's Dodge through the GM relay, the Rules entry hidden from players), two GMs at once, Decisive Command, and the
+stance fixes made after 0.4.1. Read against cosmere-rpg 3.2.2's source, but not run on it yet. See "Live pass results" in [DESIGN.md](DESIGN.md).
 
 ## What it does
 
@@ -19,7 +19,12 @@ remind-only mode; switch features to full one at a time. See "Live pass results"
   by hand until that source goes.
 - **Values:** Afflicted asks for damage type and amount, Enhanced for attribute and amount; both can have several
   instances.
-- **Stances:** using a stance's action switches the stance on (its effects apply) and shows it on the token.
+- **Stances:** using a stance (its action, or the talent on the sheet) switches the stance on, so its effects apply,
+  and shows it on the token.
+- **Decisive Command:** target one ally and use it: the ally gets the leader's command die, and their next test before
+  the end of their next turn adds it and uses it up. The die is a d4, one size up for each of Confident Command and
+  Demonstrative Command; `api.setCommandDie(actor, 'd8')` sets another size. With no ally targeted the use is stopped
+  before the focus is spent. Those two talents' own use of the die (on the leader's tests) is not automated.
 - **Durations** with Cosmere's turn rules: until the start of this phase next round, the start or end of a
   creature's (next) turn, the end of the scene, a long rest, a number of days, or until used, whichever comes first.
   Turns follow Foundry's turn pointer as Cosmere Advanced Encounters moves it.
@@ -41,6 +46,18 @@ remind-only mode; switch features to full one at a time. See "Live pass results"
 Foundry Setup → Add-on Modules → Install Module → Manifest URL:
 
     https://github.com/evanwapowell/ep-cosmere-automations/releases/latest/download/module.json
+
+### In every new world: switch the features on
+
+Settings belong to a world, and every feature starts in **remind-only** mode (chat lines, no changes). In a world where
+nothing seems to happen, look there first: Configure Settings → EP Cosmere Automations, and set what you want to
+**Full**. To set every feature to full at once, as GM in the browser console (F12):
+
+```js
+for (const s of game.settings.settings.values()) {
+    if (s.namespace === 'ep-cosmere-automations' && s.choices?.remind) await game.settings.set(s.namespace, s.key, 'full');
+}
+```
 
 ## API
 

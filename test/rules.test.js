@@ -18,7 +18,7 @@ import {
 } from '../scripts/logic/rules.js';
 
 const CONDITION_IDS = CONDITIONS.map((c) => c.id);
-const known = { conditions: CONDITION_IDS, skills: ['ath', 'prc', 'inm'], attributes: ['str', 'spd'] };
+const known = { conditions: CONDITION_IDS, skills: ['ath', 'prc', 'inm', 'ins'], attributes: ['str', 'spd'] };
 
 /** Assert that each fragment appears in some problem. */
 function assertProblems(problems, fragments) {

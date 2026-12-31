@@ -14,6 +14,7 @@ export const SETTINGS = Object.freeze({
     SCENE_RECHARGE: 'sceneRecharge',
     ROLLS: 'rolls',
     ACTION_EFFECTS: 'actionEffects',
+    COMMAND_DIE: 'commandDie',
     OTHER_EFFECTS: 'otherEffects',
     conditionKey: (id) => `condition.${id}`,
 });
@@ -68,7 +69,7 @@ export function registerSettings() {
         hint: t(
             'settings.stances.hint',
             null,
-            "Full: using a stance's action switches the stance on (its effects apply) and shows it on the token. Remind: a chat line only.",
+            'Full: using a stance (its action, or the talent on the sheet) switches the stance on, so its effects apply, and shows it on the token. Remind: a chat line only.',
         ),
         scope: 'world',
         config: true,
@@ -148,6 +149,20 @@ export function registerSettings() {
             'settings.actionEffects.hint',
             null,
             'Full: using these actions puts their effect on the token (Gain Advantage after the player confirms success), and the roll layer reads it. Remind: a chat line only.',
+        ),
+        scope: 'world',
+        config: true,
+        type: String,
+        choices: modeChoices(),
+        default: MODES.REMIND,
+    });
+
+    game.settings.register(MODULE_ID, SETTINGS.COMMAND_DIE, {
+        name: t('settings.commandDie.name', null, 'Decisive Command'),
+        hint: t(
+            'settings.commandDie.hint',
+            null,
+            "Full: using it with one ally targeted gives that ally the leader's command die; their next test adds it and uses it up. Remind: a chat line only.",
         ),
         scope: 'world',
         config: true,

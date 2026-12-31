@@ -12,7 +12,7 @@ import { normalizeRules, parseRules, resolveRules, RULES_SCHEMA, validateRules }
 import { validateSituational, validateTable } from '../scripts/logic/table.js';
 
 const TABLES = { conditions: CONDITIONS_BY_ID, situational: SITUATIONAL_BY_ID };
-const KNOWN = { conditions: CONDITIONS.map((c) => c.id), skills: ['ath', 'prc', 'inm', 'hwp', 'lwp', 'ded'] };
+const KNOWN = { conditions: CONDITIONS.map((c) => c.id), skills: ['ath', 'prc', 'inm', 'hwp', 'lwp', 'ded', 'ins'] };
 const full = { modeOf: () => 'full' };
 const set = (...facts) => new Set(facts);
 
@@ -368,6 +368,7 @@ test('every roll rule of both tables compiles to a valid `when`, and the tables 
         bracing: ['test:attack'],
         advantage: ['target:is:Actor.t'],
         flamestance: ['test:skill:inm'],
+        ironstance: ['test:skill:ins'],
     });
 });
 

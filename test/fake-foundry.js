@@ -123,12 +123,14 @@ export class D20Roll {
     }
 }
 
-/** Foundry's Roll, reduced to parsing "0 - 2" into terms. */
+/** Foundry's Roll, reduced to parsing "0 - 2" and "0 + 1d4[label]" into terms. */
 export class Roll {
     constructor(formula) {
-        this.terms = String(formula)
-            .split(' ')
-            .map((part) => (/^[-+*/]$/.test(part) ? { operator: part } : { number: Number(part) }));
+        this.terms = (String(formula).match(/[-+*/]|\d+d\d+(\[[^[\]]*\])?|\d+/g) ?? []).map((part) => {
+            const die = part.match(/^(\d+)d(\d+)(?:\[(.*)\])?$/);
+            if (die) return { number: Number(die[1]), faces: Number(die[2]), flavor: die[3] };
+            return /^[-+*/]$/.test(part) ? { operator: part } : { number: Number(part) };
+        });
     }
 }
 
@@ -261,6 +263,7 @@ export class FakeActor extends Actor {
             item.parent = item.actor = this;
             item.uuid = `${this.uuid}.Item.${item.id}`;
             item.effects ??= new Collection();
+            for (const nested of item.items ?? []) Object.assign(nested, { parent: item, actor: this, uuid: `${item.uuid}.Item.${nested.id}` });
             this.items.set(item.id, item);
         }
         this.reset();
@@ -286,6 +289,12 @@ export class FakeActor extends Actor {
     /** The system's applyDamage, reduced to recording the instances. */
     async applyDamage(instances) {
         this.damageCalls = [...(this.damageCalls ?? []), instances];
+    }
+    /** Like cosmere-rpg 3.1.2 and 3.2.2: an action is used; anything else only posts its card, with no hook. */
+    async useItem(item, options) {
+        if (item.type === 'action') return item.use({ ...options, actor: this });
+        this.cards = [...(this.cards ?? []), item.name];
+        return null;
     }
     async setMode(modality, mode) {
         this.modeCalls = [...(this.modeCalls ?? []), [modality, mode]];

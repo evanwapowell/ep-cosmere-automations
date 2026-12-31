@@ -3,6 +3,7 @@
  * Everything goes through the same path as the token HUD, so nothing is applied twice.
  */
 import { CONDITIONS, CONDITIONS_BY_ID } from '../data/conditions.js';
+import { commandDice, commandDieOf, setCommandDie } from './commandDie.js';
 import { cleanupSources, conditionEffects, createCondition } from './conditions.js';
 import { FLAGS, MODULE_ID, OPTION_KEYS } from './constants.js';
 import { advanceDays, buildDuration, durationText, endScene, setDuration, useUp } from './durations.js';
@@ -283,6 +284,9 @@ export function buildApi() {
         mark,
         marks,
         modifiers,
+        commandDie: commandDieOf,
+        setCommandDie,
+        commandDice,
         rules,
         setRules,
         validateRules,

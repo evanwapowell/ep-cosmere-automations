@@ -18,7 +18,7 @@
       },
       "stances": {
         "name": "Stances",
-        "hint": "Full: using a stance's action switches the stance on (its effects apply) and shows it on the token. Remind: a chat line only."
+        "hint": "Full: using a stance (its action, or the talent on the sheet) switches the stance on, so its effects apply, and shows it on the token. Remind: a chat line only."
       },
       "condition": {
         "name": "Condition: {name}",
@@ -55,6 +55,10 @@
       "actionEffects": {
         "name": "Effects from Dodge, Brace and Gain Advantage",
         "hint": "Full: using these actions puts their effect on the token (Gain Advantage after the player confirms success), and the roll layer reads it. Remind: a chat line only."
+      },
+      "commandDie": {
+        "name": "Decisive Command",
+        "hint": "Full: using it with one ally targeted gives that ally the leader's command die; their next test adds it and uses it up. Remind: a chat line only."
       },
       "otherEffects": {
         "name": "Rules on other effects",
@@ -94,7 +98,14 @@
       "surprisedSlow": "{actor} is Surprised and cannot take a fast turn: moved to a slow turn.",
       "surprisedRemind": "{actor} is Surprised and cannot take a fast turn.",
       "surprisedRemindHint": "Move it to a slow turn (Surprised is in remind-only mode).",
-      "surprisedBossHint": "Skip its fast turn (a boss keeps its slow turn)."
+      "surprisedBossHint": "Skip its fast turn (a boss keeps its slow turn).",
+      "anAlly": "an ally",
+      "commandDieRemind": "{actor} gives {target} a command die ({die}).",
+      "commandDieRemindHint": "Add it by hand to the next test, before the end of their next turn (Decisive Command is in remind-only mode).",
+      "commandDieGiven": "{actor} gives {target} a command die ({die}).",
+      "commandDieUsed": "{actor} uses Decisive Command.",
+      "commandDieFocus": "Spend 1 focus by hand: this talent has no action of its own.",
+      "commandDieAttack": "It may go on a damage die instead: move it by hand."
     },
     "dialog": {
       "amount": "Damage",
@@ -112,10 +123,17 @@
       "noGM": "No GM is connected to remove {effect}; remove it by hand.",
       "held": "{actor}: {condition} comes from {source}. Remove that first.",
       "linkLoop": "{actor}: {parent} would bring {condition}, which is already being applied here. Not linked again; check the rules of these effects for a loop.",
-      "linkDepth": "{actor}: the links from {parent} to {condition} go too deep. Stopped; check the rules of these effects for a loop."
+      "linkDepth": "{actor}: the links from {parent} to {condition} go too deep. Stopped; check the rules of these effects for a loop.",
+      "commandDieTarget": "{action}: target one ally first, then use it again. No focus was spent.",
+      "commandDieNoGM": "No GM is connected to give {target} the command die. No focus was spent.",
+      "commandDieNoGMLate": "No GM is connected to give {target} the command die.",
+      "commandDieFar": "{target} is {distance} ft. away; Decisive Command reaches {range} ft.",
+      "commandDieUseAction": "{action}: to give the die, use it from the Actions tab (that spends the focus)."
     },
     "effect": {
-      "stance": "Stance: {stance}"
+      "stance": "Stance: {stance}",
+      "commandDie": "Command die {die}: {giver}",
+      "commandDieSummary": "{giver}'s command die ({die}): added to the next test before the end of the next turn."
     },
     "reason": {
       "longRest": "long rest",

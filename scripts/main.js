@@ -5,6 +5,7 @@ import { CONDITIONS } from '../data/conditions.js';
 import { SITUATIONAL } from '../data/situational.js';
 import { buildApi } from './api.js';
 import { registerAuthoringHooks } from './authoring.js';
+import { registerCommandDieHooks } from './commandDie.js';
 import { registerConditionHooks } from './conditions.js';
 import { registerDurationHooks } from './durations.js';
 import { MODULE_ID, SYSTEM_ID } from './constants.js';
@@ -15,6 +16,7 @@ import { registerRollHooks } from './rolls.js';
 import { registerSituationalHooks } from './situational.js';
 import { registerSettings } from './settings.js';
 import { registerStanceHooks } from './stances.js';
+import { registerTalentHooks } from './talents.js';
 import { registerTriggerHooks } from './triggers.js';
 import { log, warn } from './util.js';
 
@@ -41,6 +43,8 @@ Hooks.once('init', () => {
     registerTriggerHooks();
     registerSituationalHooks();
     registerRollHooks();
+    registerCommandDieHooks(); // after the roll layer: it adds to that layer's note and used-up list
+    registerTalentHooks();
     registerRelay();
     registerAuthoringHooks();
 

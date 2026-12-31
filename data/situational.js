@@ -55,6 +55,13 @@ export const SITUATIONAL = Object.freeze([
         stance: 'flamestance',
         rolls: [{ who: 'self', mode: 'advantage', tests: { skills: ['inm'] } }],
     },
+    {
+        id: 'ironstance',
+        name: 'Ironstance',
+        summary: 'In Ironstance, Insight tests gain an advantage.',
+        stance: 'ironstance',
+        rolls: [{ who: 'self', mode: 'advantage', tests: { skills: ['ins'] } }],
+    },
 ]);
 
 export const SITUATIONAL_BY_ID = Object.freeze(Object.fromEntries(SITUATIONAL.map((e) => [e.id, e])));

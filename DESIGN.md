@@ -126,6 +126,14 @@ that depends on them ("half your movement") has to run after this method.
   every stance effect.
 - In the Stonewalkers world the stance talents grant no separate stance action: the sheet lists the talent under
   "Miscellaneous Actions", and its use control does nothing (`item.use()` is null for non-actions).
+- **The sheet never calls `item.use()` for a talent** (read in the source of 3.1.2 and 3.2.2): it calls
+  `actor.useItem(item)`, which for a non-action only posts the item's card, with no hook. The live pass of 2026-11-25
+  saw a click enter the stance, so something else in that world called `item.use()` as well (not found out what;
+  another module is the likely one). See "Stances and Decisive Command after 0.4.1".
+- **The system's own Heroic Paths data** (`packs/heroic-paths`, same in 3.1.2 and 3.2.2): each stance talent holds one
+  nested action with the same id and `modality: 'stance'`, so the system switches the mode itself. Vinestance's talent
+  has no modality, only its action has, so `setMode` (which looks at the modality of the effect's own item) never
+  switches on its effect (+1 Physical and Cognitive defense).
 - An effect with exactly one status must be created with a chosen `_id` and `keepId: true`: the system's
   `_preCreate` reads `this.id.startsWith(...)` (live 2026-11-25).
 
@@ -357,6 +365,27 @@ What it needs, beyond what the plan already has:
 Table entries (situational effects, not system statuses): `commandDie` (value: die size and giver; duration:
 `untilUsed` + `endOfNextTurn`; roll layer: add die to the next test). Build order: after the roll layer (phase 3), with
 the GM relay; rough effort 4–8 h of code, plus a live test with two player logins (to prove the relay).
+
+### Stances and Decisive Command after 0.4.1 (as built, no live pass yet)
+
+Reported from a second world: stances and Decisive Command did nothing. Three separate causes besides the settings
+(which belong to a world and start at remind only):
+
+- **Stances from the sheet:** `actor.useItem` is wrapped (`scripts/talents.js`): after the system's card, a talent with
+  a mode enters it. `item.use` stays wrapped for macros. The marker now also finds a stance whose modality is only on
+  the nested action (`modeItem`), and that talent's effects are switched with the stance (`strayEffectUpdates`). In
+  remind-only mode a stance action the system handles itself now gets its chat line; before, it was silent.
+- **Ironstance** has a table entry: advantage on Insight tests.
+- **Decisive Command** was only planned. Built as points 1 to 5 above say (`scripts/commandDie.js`,
+  `scripts/logic/commandDie.js`, relay request `commandDie`), with its own setting (remind by default) and these
+  choices: `preUseItem` stops a use without exactly one ally targeted, before the focus is spent; the size is worked
+  out from the leader's talents unless set by hand (actor flag `commandDieSize`); the die is always added to the test's
+  total, as its own labelled term. The rule lets the ally put it on another die after rolling: for an attack the card
+  says so, and it is moved by hand. The roll dialog doesn't list the die (its dice are advantage toggles); the card does.
+- **Not built:** point 6, Confident and Demonstrative Command on the leader's own tests.
+- **cosmere-rpg 3.2.0 to 3.2.2:** the source of the hooks, `useItem`, `use`, `setMode`, the d20 roll and the effect ids
+  this module uses was compared with 3.1.2: no change that matters here. Not run live, so `module.json` still says
+  verified 3.1.2.
 
 ### Later: Reactive Strike reminder
 
@@ -1032,7 +1061,7 @@ forms:
 | Bracing: "from the other side of that cover" | a fact about cover between the two tokens | a new fact; the GM's call today. |
 | Advantage gained: "a different skill from the test that gained it" | `{ not: 'test:skill:<that skill>' }` | the gaining skill stored in the effect's value and read from there, as `vsTarget` reads the target: a second value-reading field (or a placeholder in a fact). Not built: the module doesn't record that skill yet. |
 | Stonestance, Vigilant Stance, Flamestance's extra action | — | not advantage or disadvantage (action and focus costs): reminders, outside the roll layer |
-| Decisive Command and the other command-die talents | — | a die added to the roll: a numeric modifier, out of scope here |
+| Decisive Command and the other command-die talents | — | a die added to the roll: a numeric modifier, not a roll rule (Decisive Command has its own code, `scripts/commandDie.js`) |
 
 Every rule that is advantage or disadvantage fits the three forms; what the open ones lack is a fact, never
 grammar, and a new fact is an addition (see "Versions"). None of them needs a number comparison.

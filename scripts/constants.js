@@ -15,6 +15,10 @@ export const FLAGS = Object.freeze({
     SITUATIONAL: 'situational',
     /** Marks the stance marker effect; holds the talent's system id. */
     STANCE_MARKER: 'stanceMarker',
+    /** On an ally's effect: the command die it was given, {die, giverUuid, giverName}. */
+    COMMAND_DIE: 'commandDie',
+    /** On a leader (an actor flag): the size of its command die, set by hand. */
+    COMMAND_DIE_SIZE: 'commandDieSize',
 });
 
 /** Options this module passes through document operations (under options[MODULE_ID]). */
