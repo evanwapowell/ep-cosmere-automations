@@ -115,6 +115,9 @@ For each: what to do → what should happen. Record pass / fail / note.
     The same from the **Actions** tab. Ideally once with every other module off.
 33. Vinestance → marker, Physical and Cognitive defense +1; into Flamestance → defenses back. Ironstance → Insight
     tests with advantage.
+33a. **Vigilant Stance** (the reported one) → marker. Dodge: no "spend 1 focus" dialog, focus unchanged, a chat line, and
+    Dodging appears; also with 0 focus left. Reactive Strike the same. Then into Flamestance → the chat says it takes
+    no action, and Dodge costs 1 focus again. Open the Dodge item: its cost still says 1.
 34. `zz Shallan` with Decisive Command, no target → a warning, no focus spent. Target `zz Kal`, use it → 1 focus spent,
     "Command die d4" on Kal. Kal's next skill test: `+ 1d4` in the formula, total includes it, the card names the die,
     the effect is gone. Again with an attack, and with the roll dialog cancelled (the die stays).

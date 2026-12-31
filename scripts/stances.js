@@ -19,6 +19,7 @@
  */
 import { postLine } from './chat.js';
 import { FLAGS, MODES, MODULE_ID, STANCE_STATUS, SYSTEM_ID } from './constants.js';
+import { stanceInfo } from './logic/focusCost.js';
 import { findModalityTalent, isEndStance, modeItem, strayEffectUpdates, talentMode } from './logic/stances.js';
 import { stanceMode } from './settings.js';
 import { onTalentUsed } from './talents.js';
@@ -161,6 +162,7 @@ async function syncNow(actor) {
     }
     if (marker?.getFlag(MODULE_ID, FLAGS.STANCE_MARKER) === modeId) return;
 
+    const from = stanceInfo(marker?.getFlag(MODULE_ID, FLAGS.STANCE_MARKER));
     const data = {
         name: t('effect.stance', { stance: talent.name }, 'Stance: {stance}'),
         img: talent.img,
@@ -177,6 +179,7 @@ async function syncNow(actor) {
             { actor: `<b>${esc(actorName(actor))}</b>`, stance: `<b>${esc(talent.name)}</b>` },
             '{actor} takes {stance}.',
         ),
+        from?.freeSwitch ? { detail: t('chat.stanceFreeSwitch', { stance: from.name }, 'From {stance}: entering it takes no action.') } : {},
     );
 }
 

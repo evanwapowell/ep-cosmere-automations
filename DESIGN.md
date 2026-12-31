@@ -376,6 +376,12 @@ Reported from a second world: stances and Decisive Command did nothing. Three se
   the nested action (`modeItem`), and that talent's effects are switched with the stance (`strayEffectUpdates`). In
   remind-only mode a stance action the system handles itself now gets its chat line; before, it was silent.
 - **Ironstance** has a table entry: advantage on Insight tests.
+- **Vigilant Stance** has no effect and no roll rule, so before this the module did nothing for it but the marker.
+  Now (`data/stances.js`, `scripts/focusCost.js`, under the Stances setting) Dodge and Reactive Strike cost 1 less
+  focus. `item.use()` reads `activation.consumption` synchronously after `preUseItem`, so the hook swaps in a cheaper
+  list and a microtask restores it; a cost of 0 is left out, so there is no dialog and no focus is needed. Remind
+  only: a chat line after the use. The free switch to another stance is a note on the chat line; the action Advanced
+  Encounters counts is not refunded.
 - **Decisive Command** was only planned. Built as points 1 to 5 above say (`scripts/commandDie.js`,
   `scripts/logic/commandDie.js`, relay request `commandDie`), with its own setting (remind by default) and these
   choices: `preUseItem` stops a use without exactly one ally targeted, before the focus is spent; the size is worked

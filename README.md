@@ -21,6 +21,8 @@ stance fixes made after 0.4.1. Read against cosmere-rpg 3.2.2's source, but not 
   instances.
 - **Stances:** using a stance (its action, or the talent on the sheet) switches the stance on, so its effects apply,
   and shows it on the token.
+- **Vigilant Stance:** while in it, Dodge and Reactive Strike cost 1 less focus (so they work with none left), and the
+  chat says that switching from it to another stance takes no action. The action itself is not refunded.
 - **Decisive Command:** target one ally and use it: the ally gets the leader's command die, and their next test before
   the end of their next turn adds it and uses it up. The die is a d4, one size up for each of Confident Command and
   Demonstrative Command; `api.setCommandDie(actor, 'd8')` sets another size. With no ally targeted the use is stopped

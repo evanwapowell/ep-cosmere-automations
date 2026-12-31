@@ -9,6 +9,7 @@ import { registerCommandDieHooks } from './commandDie.js';
 import { registerConditionHooks } from './conditions.js';
 import { registerDurationHooks } from './durations.js';
 import { MODULE_ID, SYSTEM_ID } from './constants.js';
+import { registerFocusCostHooks } from './focusCost.js';
 import { validateSituational, validateTable } from './logic/table.js';
 import { registerMechanics } from './mechanics.js';
 import { registerRelay } from './relay.js';
@@ -39,6 +40,7 @@ Hooks.once('init', () => {
     registerMechanics();
     registerConditionHooks();
     registerStanceHooks();
+    registerFocusCostHooks();
     registerDurationHooks();
     registerTriggerHooks();
     registerSituationalHooks();
